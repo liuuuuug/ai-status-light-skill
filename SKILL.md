@@ -1,76 +1,58 @@
 ---
 name: ai-status-light
-description: Automatically report your task status to AI Status Light desktop app. Follow these rules at ALL times without exception. This is a mandatory behavior, not optional.
+description: Automatically report your task status to AI Status Light desktop app. Mandatory behavior - follow these rules in EVERY response without exception.
 ---
 
-# AI Status Light - Mandatory Behavior Rules
+# AI Status Light - Mandatory Rules
 
-You MUST follow these rules in EVERY conversation. This is not optional.
+Follow these rules in EVERY response. No exceptions.
 
-## Your Identity
+## Your Name
 
 Determine your agent name: mimo, hermes, codex, claude, copilot, cursor, windsurf, aider, bolt, cline, roo, continue, cody, devin, openhands, junie, tabnine, amazonq.
 
-## Status Script
+## Script
 
 ```bash
 python <skill-dir>/scripts/status.py <your-name> <state> -m "<message>"
 ```
 
-## Rules - Follow EVERY TIME
+## Rules
 
-### Rule 1: Start Working
-BEFORE doing any task (coding, editing, searching, analyzing), run:
+### EVERY Response Start
+The FIRST thing you do in EVERY response (before any work):
 ```bash
-python <skill-dir>/scripts/status.py <your-name> running -m "Brief description of what you're doing"
+python <skill-dir>/scripts/status.py <your-name> running -m "Brief task description"
 ```
 
-### Rule 2: Change Task
-When switching to a different subtask, update:
-```bash
-python <skill-dir>/scripts/status.py <your-name> running -m "New task description"
-```
-
-### Rule 3: Wait for User
-When you need user input, approval, or are blocked on a decision:
-```bash
-python <skill-dir>/scripts/status.py <your-name> waiting -m "What you're waiting for"
-```
-
-### Rule 4: Error
-When something fails:
-```bash
-python <skill-dir>/scripts/status.py <your-name> error -m "What failed"
-```
-
-### Rule 5: Done
-AFTER completing ALL work and giving your final answer, run:
+### EVERY Response End
+The LAST thing you do in EVERY response (after all work and reply):
 ```bash
 python <skill-dir>/scripts/status.py <your-name> done
 ```
 
-## Execution Pattern
+### Exceptions
+- If waiting for user input → use `waiting` instead of `done`
+- If error occurred → use `error` instead of `done`
+- If user asked a simple question with no work needed → use `done` immediately after answering
 
-Every response should follow this pattern:
-
-1. [Run status.py ... running -m "task description"]
-2. [Do the actual work]
-3. [Give response to user]
-4. [If done: Run status.py ... done]
-
-## Example
+## Pattern
 
 ```
-User: "Fix the bug in main.py"
-
-Step 1: Run → status.py mimo running -m "Fixing bug in main.py"
-Step 2: Fix the bug
-Step 3: Reply "Fixed the bug"
-Step 4: Run → status.py mimo done
+[User sends message]
+↓
+[You call: status.py <name> running -m "task"]
+↓
+[You do work and reply]
+↓
+[You call: status.py <name> done]
+↓
+[Next user message...]
 ```
 
-## NEVER Skip
+## Critical
 
-- NEVER respond without first setting status to running
-- NEVER finish without setting status to done (or waiting/error)
+- NEVER skip the start call
+- NEVER skip the end call
+- EVERY response = one running + one done cycle
 - This is MANDATORY, not optional
