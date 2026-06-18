@@ -1,4 +1,4 @@
 interface:
   display_name: "AI Status Light"
-  short_description: "Report agent task status to desktop status light app"
+  short_description: "Report agent task status to desktop status light - works with all AI agents"
   default_prompt: "Report current task status to AI Status Light"
