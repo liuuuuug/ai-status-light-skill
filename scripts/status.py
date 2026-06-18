@@ -36,13 +36,20 @@ def main():
             f.unlink()
         print(f"{agent} -> idle (cleared)")
     else:
-        data = {
-            "state": state,
-            "message": message,
-            "updated_at": time.time(),
-        }
-        with open(STATUS_DIR / f"{agent}.json", 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False)
+        prev_msg = ""
+        status_file = STATUS_DIR / f"{agent}.json"
+        if status_file.exists():
+            try:
+                prev = json.loads(status_file.read_text("utf-8"))
+                prev_msg = prev.get("message", "")
+            except:
+                pass
+
+        if not message and prev_msg:
+            message = prev_msg
+
+        data = {"state": state, "message": message, "updated_at": time.time()}
+        status_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         print(f"{agent} -> {state}" + (f" ({message})" if message else ""))
 
 

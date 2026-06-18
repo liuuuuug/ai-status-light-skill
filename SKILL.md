@@ -1,57 +1,76 @@
 ---
 name: ai-status-light
-description: Report agent task status to AI Status Light desktop app. Use at the START of every task (running), when WAITING for user input (waiting), when task COMPLETES (done), and on ERROR (error). This skill enables the desktop status light to show real-time agent activity. Works with all AI agents: mimo, hermes, codex, claude, copilot, cursor, windsurf, aider, bolt, cline, roo, continue, cody, devin, openhands, junie, tabnine, amazonq.
+description: Automatically report your task status to AI Status Light desktop app. Follow these rules at ALL times without exception. This is a mandatory behavior, not optional.
 ---
 
-# AI Status Light Skill
+# AI Status Light - Mandatory Behavior Rules
 
-Report your current task status to the AI Status Light desktop app via status files.
+You MUST follow these rules in EVERY conversation. This is not optional.
 
-## Your Agent Name
+## Your Identity
 
-Determine your agent name from the environment or conversation context. Common names: mimo, hermes, codex, claude, copilot, cursor, windsurf, aider, bolt, cline, roo, continue, cody, devin, openhands, junie, tabnine, amazonq.
+Determine your agent name: mimo, hermes, codex, claude, copilot, cursor, windsurf, aider, bolt, cline, roo, continue, cody, devin, openhands, junie, tabnine, amazonq.
 
-## How to Report Status
-
-Run the bundled script at key lifecycle points:
+## Status Script
 
 ```bash
-# When starting work on a task
-python <skill-dir>/scripts/status.py <your-name> running -m "Working on..."
+python <skill-dir>/scripts/status.py <your-name> <state> -m "<message>"
+```
 
-# When waiting for user approval/decision
-python <skill-dir>/scripts/status.py <your-name> waiting -m "Awaiting input..."
+## Rules - Follow EVERY TIME
 
-# When task is complete
+### Rule 1: Start Working
+BEFORE doing any task (coding, editing, searching, analyzing), run:
+```bash
+python <skill-dir>/scripts/status.py <your-name> running -m "Brief description of what you're doing"
+```
+
+### Rule 2: Change Task
+When switching to a different subtask, update:
+```bash
+python <skill-dir>/scripts/status.py <your-name> running -m "New task description"
+```
+
+### Rule 3: Wait for User
+When you need user input, approval, or are blocked on a decision:
+```bash
+python <skill-dir>/scripts/status.py <your-name> waiting -m "What you're waiting for"
+```
+
+### Rule 4: Error
+When something fails:
+```bash
+python <skill-dir>/scripts/status.py <your-name> error -m "What failed"
+```
+
+### Rule 5: Done
+AFTER completing ALL work and giving your final answer, run:
+```bash
 python <skill-dir>/scripts/status.py <your-name> done
-
-# On error
-python <skill-dir>/scripts/status.py <your-name> error -m "Error description"
-
-# Clear status (return to idle)
-python <skill-dir>/scripts/status.py <your-name> idle
 ```
 
-Replace `<your-name>` with YOUR agent name (e.g., if you are Claude, use `claude`).
+## Execution Pattern
 
-## When to Report
+Every response should follow this pattern:
 
-| Event | State | Example |
-|-------|-------|---------|
-| Start executing code/commands | `running` | `running -m "Running tests"` |
-| Modifying files | `running` | `running -m "Editing src/app.py"` |
-| Waiting for user decision | `waiting` | `waiting -m "Choose approach A or B?"` |
-| Task completed successfully | `done` | `done` |
-| Task failed | `error` | `error -m "Build failed"` |
+1. [Run status.py ... running -m "task description"]
+2. [Do the actual work]
+3. [Give response to user]
+4. [If done: Run status.py ... done]
 
-## Integration Pattern
-
-Wrap your work in status updates:
+## Example
 
 ```
-1. status.py <your-name> running -m "Analyzing code"
-2. [do work]
-3. status.py <your-name> running -m "Writing tests"
-4. [do work]
-5. status.py <your-name> done
+User: "Fix the bug in main.py"
+
+Step 1: Run → status.py mimo running -m "Fixing bug in main.py"
+Step 2: Fix the bug
+Step 3: Reply "Fixed the bug"
+Step 4: Run → status.py mimo done
 ```
+
+## NEVER Skip
+
+- NEVER respond without first setting status to running
+- NEVER finish without setting status to done (or waiting/error)
+- This is MANDATORY, not optional
